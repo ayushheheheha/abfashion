@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   LogOut,
 } from "lucide-react";
+import { Logo } from "@/components/ui/Logo";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -51,19 +52,7 @@ export function AdminSidebar() {
       {/* Brand Header */}
       <div>
         <div className="p-5 border-b border-charcoal-800 flex items-center justify-between">
-          <Link href="/admin" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-sm bg-wine flex items-center justify-center text-white font-serif font-bold text-base shadow-xs">
-              AB
-            </div>
-            <div>
-              <span className="font-serif text-lg tracking-wider text-ivory font-bold block leading-none">
-                ABFASHION
-              </span>
-              <span className="text-[10px] uppercase tracking-widest text-gold font-semibold">
-                Admin Atelier
-              </span>
-            </div>
-          </Link>
+          <Logo variant="admin" size="sm" href="/admin" />
         </div>
 
         {/* Navigation Section */}

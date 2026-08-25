@@ -9,6 +9,7 @@ export interface DrawerProps {
   onClose: () => void;
   title?: string;
   subtitle?: string;
+  header?: React.ReactNode;
   children: React.ReactNode;
   position?: "left" | "right";
   width?: "sm" | "md" | "lg" | "xl";
@@ -21,6 +22,7 @@ export function Drawer({
   onClose,
   title,
   subtitle,
+  header,
   children,
   position = "right",
   width = "md",
@@ -78,28 +80,32 @@ export function Drawer({
           className
         )}
       >
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-beige-border bg-ivory">
-          <div>
-            {title && (
-              <h3 className="font-serif text-xl text-charcoal tracking-wide font-medium">
-                {title}
-              </h3>
-            )}
-            {subtitle && (
-              <p className="text-xs text-charcoal-400 font-sans tracking-wide mt-0.5">
-                {subtitle}
-              </p>
-            )}
+        {/* Custom or Default Header */}
+        {header ? (
+          header
+        ) : (
+          <div className="flex items-center justify-between px-6 py-4 border-b border-beige-border bg-ivory">
+            <div>
+              {title && (
+                <h3 className="font-serif text-xl text-charcoal tracking-wide font-medium">
+                  {title}
+                </h3>
+              )}
+              {subtitle && (
+                <p className="text-xs text-charcoal-400 font-sans tracking-wide mt-0.5">
+                  {subtitle}
+                </p>
+              )}
+            </div>
+            <button
+              onClick={onClose}
+              aria-label="Close drawer"
+              className="text-charcoal-400 hover:text-wine p-1.5 rounded transition-colors focus:outline-none focus:ring-2 focus:ring-wine"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
-          <button
-            onClick={onClose}
-            aria-label="Close drawer"
-            className="text-charcoal-400 hover:text-wine p-1.5 rounded transition-colors focus:outline-none focus:ring-2 focus:ring-wine"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+        )}
 
         {/* Body */}
         <div className="flex-1 p-6 overflow-y-auto">{children}</div>

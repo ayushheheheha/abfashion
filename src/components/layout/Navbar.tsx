@@ -17,6 +17,7 @@ import { useWishlist } from "@/context/WishlistContext";
 import { SearchModal } from "@/components/interactive/SearchModal";
 import { CartDrawer } from "@/components/interactive/CartDrawer";
 import { MobileNav } from "./MobileNav";
+import { Logo } from "@/components/ui/Logo";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
@@ -60,18 +61,8 @@ export function Navbar() {
               <Menu className="w-6 h-6" />
             </button>
 
-            {/* ABFASHION Wordmark Logo */}
-            <Link
-              href="/"
-              className="group flex flex-col items-start focus:outline-none focus-visible:ring-2 focus-visible:ring-wine"
-            >
-              <span className="font-serif text-2xl sm:text-3xl font-bold tracking-[0.18em] text-wine group-hover:text-wine-800 transition-colors uppercase select-none">
-                ABFASHION
-              </span>
-              <span className="text-[8px] sm:text-[9px] uppercase tracking-[0.25em] text-gold font-sans font-medium select-none -mt-1">
-                Tradition, Made Yours
-              </span>
-            </Link>
+            {/* ABFASHION Distinctive Wordmark Logo */}
+            <Logo size="md" href="/" />
           </div>
 
           {/* Desktop Navigation Links */}

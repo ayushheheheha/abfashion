@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Lock, Mail, ArrowRight, ShieldCheck, Sparkles, Store } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { Logo } from "@/components/ui/Logo";
 import { useToast } from "@/context/ToastContext";
 
 export default function AdminLoginPage() {
@@ -37,13 +38,8 @@ export default function AdminLoginPage() {
       <div className="w-full max-w-md bg-white border border-beige-border shadow-card p-6 sm:p-8 flex flex-col gap-6">
         {/* Brand Banner */}
         <div className="text-center flex flex-col items-center">
-          <div className="w-12 h-12 bg-wine text-white flex items-center justify-center font-serif font-bold text-2xl shadow-sm mb-3">
-            AB
-          </div>
-          <h2 className="font-serif text-2xl font-bold text-charcoal tracking-wide">
-            ABFASHION
-          </h2>
-          <span className="text-xs uppercase tracking-luxury text-gold-dark font-semibold mt-0.5">
+          <Logo size="lg" showTagline={false} />
+          <span className="text-[10px] uppercase tracking-luxury text-gold-dark font-bold mt-2">
             Admin Management Console
           </span>
         </div>

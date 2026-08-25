@@ -95,7 +95,7 @@ export function ProductDetailClient({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 font-sans">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-28 lg:pb-8 font-sans overflow-x-hidden">
       {/* 1. Breadcrumbs */}
       <Breadcrumbs
         items={[
@@ -606,6 +606,43 @@ export function ProductDetailClient({
         selectedSize={selectedSize}
         selectedColour={selectedColour}
       />
+
+      {/* 5. Mobile-Only Sticky Bottom Action Bar */}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-beige-border px-3 py-2.5 shadow-modal flex items-center justify-between gap-2.5 pb-safe">
+        {/* Left: Price & Selected Size */}
+        <div className="flex flex-col min-w-0">
+          <span className="text-xs font-bold text-charcoal font-serif truncate">
+            ₹{product.price.toLocaleString("en-IN")}
+          </span>
+          <span className="text-[10px] uppercase tracking-wider text-charcoal-500 font-semibold truncate">
+            {selectedSize ? `Size: ${selectedSize}` : "Select Size"}
+          </span>
+        </div>
+
+        {/* Right: Quick Action CTAs */}
+        <div className="flex items-center gap-2 shrink-0">
+          <Button
+            variant="gold"
+            size="sm"
+            onClick={handleEnquireNow}
+            className="text-xs py-2 px-3 shadow-xs font-semibold text-charcoal-950"
+          >
+            <MessageSquare className="w-3.5 h-3.5 mr-1" />
+            <span>Enquire</span>
+          </Button>
+
+          <Button
+            variant="primary"
+            size="sm"
+            disabled={isOutOfStock}
+            onClick={handleAddToCart}
+            className="text-xs py-2 px-3 shadow-xs font-semibold"
+          >
+            <ShoppingBag className="w-3.5 h-3.5 mr-1" />
+            <span>{isOutOfStock ? "Out of Stock" : "Add to Bag"}</span>
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }

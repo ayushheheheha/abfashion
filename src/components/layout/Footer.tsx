@@ -15,6 +15,7 @@ import {
   Instagram,
 } from "lucide-react";
 import { BRAND, FOOTER_SECTIONS } from "@/lib/constants";
+import { Logo } from "@/components/ui/Logo";
 import { useToast } from "@/context/ToastContext";
 
 export function Footer() {
@@ -38,18 +39,11 @@ export function Footer() {
   return (
     <footer className="bg-charcoal text-white font-sans border-t border-charcoal-700">
       {/* Main Footer Links */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 sm:gap-10 lg:gap-8">
           {/* Brand Col (2 cols on lg) */}
-          <div className="lg:col-span-2 flex flex-col gap-4">
-            <Link href="/" className="inline-block">
-              <span className="font-serif text-3xl font-bold tracking-[0.2em] text-ivory uppercase">
-                {BRAND.name}
-              </span>
-              <span className="block text-[10px] uppercase tracking-[0.3em] text-gold font-sans font-medium mt-0.5">
-                {BRAND.tagline}
-              </span>
-            </Link>
+          <div className="sm:col-span-2 lg:col-span-2 flex flex-col items-start gap-4">
+            <Logo variant="dark" size="lg" href="/" />
 
             <p className="text-xs text-charcoal-300 font-light leading-relaxed max-w-sm mt-1">
               {BRAND.description}
@@ -108,7 +102,7 @@ export function Footer() {
                 <li key={item.label}>
                   <Link
                     href={item.href}
-                    className="hover:text-gold transition-colors font-light"
+                    className="hover:text-gold transition-colors font-light py-0.5 block"
                   >
                     {item.label}
                   </Link>
@@ -127,7 +121,7 @@ export function Footer() {
                 <li key={item.label}>
                   <Link
                     href={item.href}
-                    className="hover:text-gold transition-colors font-light"
+                    className="hover:text-gold transition-colors font-light py-0.5 block"
                   >
                     {item.label}
                   </Link>
@@ -137,12 +131,12 @@ export function Footer() {
           </div>
 
           {/* Column 3: Newsletter & Quick Connect */}
-          <div className="flex flex-col gap-3">
+          <div className="sm:col-span-2 lg:col-span-1 flex flex-col gap-3">
             <h4 className="text-xs uppercase tracking-luxury text-gold font-semibold mb-1">
               The ABFASHION Edit
             </h4>
             <p className="text-xs text-charcoal-300 font-light leading-relaxed">
-              Receive private invitations to new festive collections, wedding trends, and exclusive bespoke appointments.
+              Receive private invitations to new festive collections, wedding trends, and bespoke styling appointments.
             </p>
 
             <form onSubmit={handleSubscribe} className="mt-2 flex flex-col gap-2">
@@ -163,7 +157,7 @@ export function Footer() {
                 </button>
               </div>
               <span className="text-[10px] text-charcoal-400">
-                By subscribing, you accept our privacy terms.
+                By subscribing, you accept our concierge terms.
               </span>
             </form>
           </div>
@@ -174,7 +168,7 @@ export function Footer() {
       <div className="border-t border-charcoal-700 py-6 text-center text-xs text-charcoal-400 font-light">
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p>© {new Date().getFullYear()} {BRAND.name}. All Rights Reserved. &ldquo;{BRAND.tagline}&rdquo;</p>
-          <div className="flex items-center gap-6 text-[11px] text-charcoal-400 uppercase tracking-wider">
+          <div className="flex flex-wrap justify-center items-center gap-4 sm:gap-6 text-[11px] text-charcoal-400 uppercase tracking-wider">
             <Link href="/contact" className="hover:text-gold transition-colors">
               Privacy Policy
             </Link>
