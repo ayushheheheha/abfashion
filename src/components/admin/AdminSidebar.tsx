@@ -10,11 +10,11 @@ import {
   MessageSquareText,
   ExternalLink,
   Store,
-  ShieldCheck,
   LogOut,
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { cn } from "@/lib/utils";
+import { useAdminAuth } from "@/context/AdminAuthContext";
 
 const NAV_ITEMS = [
   {
@@ -46,6 +46,10 @@ const NAV_ITEMS = [
 
 export function AdminSidebar() {
   const pathname = usePathname();
+  const { user, logout } = useAdminAuth();
+
+  const userEmail = user?.email || "admin@abfashion.in";
+  const userInitial = userEmail.charAt(0).toUpperCase();
 
   return (
     <aside className="w-64 bg-charcoal text-charcoal-200 min-h-screen flex flex-col justify-between border-r border-charcoal-800 shrink-0 font-sans">
@@ -116,22 +120,23 @@ export function AdminSidebar() {
         </Link>
 
         <div className="flex items-center justify-between pt-2 border-t border-charcoal-800 text-[11px] text-charcoal-400">
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-full bg-charcoal-700 flex items-center justify-center font-bold text-xs text-ivory">
-              A
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-6 h-6 rounded-full bg-wine flex items-center justify-center font-bold text-xs text-white shrink-0">
+              {userInitial}
             </div>
-            <div>
-              <span className="text-ivory font-medium block leading-none">Admin</span>
-              <span className="text-[9px] text-charcoal-400">Merchant Access</span>
+            <div className="min-w-0 truncate">
+              <span className="text-ivory font-medium block leading-none truncate">Admin</span>
+              <span className="text-[9px] text-charcoal-400 truncate block">{userEmail}</span>
             </div>
           </div>
-          <Link
-            href="/admin/login"
-            title="Log out"
-            className="text-charcoal-400 hover:text-rose-400 p-1 transition-colors"
+          <button
+            onClick={logout}
+            title="Log out of Admin Console"
+            className="text-charcoal-400 hover:text-rose-400 p-1.5 transition-colors shrink-0"
+            aria-label="Log out"
           >
             <LogOut className="w-3.5 h-3.5" />
-          </Link>
+          </button>
         </div>
       </div>
     </aside>

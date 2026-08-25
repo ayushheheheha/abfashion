@@ -5,9 +5,13 @@ import { ArrowRight, Sparkles } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Button } from "@/components/ui/Button";
-import { CATEGORIES } from "@/data/categories";
+import { getStorefrontCategories } from "@/lib/actions/storefront-actions";
 
-export default function CollectionsPage() {
+export const dynamic = "force-dynamic";
+
+export default async function CollectionsPage() {
+  const categories = await getStorefrontCategories();
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 font-sans">
       <Breadcrumbs items={[{ label: "Collections" }]} />
@@ -22,7 +26,7 @@ export default function CollectionsPage() {
 
       {/* Grid of collections */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
-        {CATEGORIES.map((category, index) => (
+        {categories.map((category, index) => (
           <div
             key={category.id}
             className="group relative bg-white border border-beige overflow-hidden shadow-card hover:shadow-card-hover hover:border-gold transition-all duration-300 flex flex-col"
@@ -30,7 +34,7 @@ export default function CollectionsPage() {
             {/* Image banner */}
             <div className="relative aspect-[16/10] w-full bg-ivory-dark overflow-hidden">
               <Image
-                src={category.image}
+                src={category.imageUrl}
                 alt={category.name}
                 fill
                 priority={index < 2}
@@ -55,7 +59,7 @@ export default function CollectionsPage() {
                   {category.name}
                 </h3>
                 <p className="text-xs text-charcoal-200 font-light mt-1 max-w-md line-clamp-1">
-                  {category.subtitle}
+                  {category.description}
                 </p>
               </div>
             </div>
@@ -68,7 +72,7 @@ export default function CollectionsPage() {
 
               <div className="pt-4 border-t border-beige/60 flex items-center justify-between">
                 <span className="text-xs uppercase tracking-wider text-charcoal-400 font-medium">
-                  Fabric: <strong className="text-charcoal font-semibold">{category.featuredFabric}</strong>
+                  Traditional Menswear
                 </span>
                 <Link href={`/collections/${category.slug}`}>
                   <Button variant="outline" size="sm" className="border-wine text-wine hover:bg-wine hover:text-white">

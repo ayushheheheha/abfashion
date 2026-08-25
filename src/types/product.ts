@@ -26,6 +26,7 @@ export interface Product {
   images: string[];
   thumbnail: string;
   sizes: ProductSize[];
+  availableSizes?: ProductSize[];
   colours: ProductColour[];
   fabric: string;
   pattern: string;

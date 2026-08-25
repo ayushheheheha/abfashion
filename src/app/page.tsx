@@ -14,15 +14,22 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Button } from "@/components/ui/Button";
 import { ProductCard } from "@/components/product/ProductCard";
 import { BRAND, OCCASIONS_DATA } from "@/lib/constants";
-import { CATEGORIES } from "@/data/categories";
-import { getFeaturedProducts } from "@/data/products";
+import {
+  getStorefrontFeaturedProducts,
+  getStorefrontCategories,
+} from "@/lib/actions/storefront-actions";
 
-export default function HomePage() {
-  // Fetch top 4 featured menswear products for Section 3
-  const featuredProducts = getFeaturedProducts().slice(0, 4);
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  // Fetch real published featured products and categories from Supabase
+  const [featuredProducts, categories] = await Promise.all([
+    getStorefrontFeaturedProducts(4),
+    getStorefrontCategories(),
+  ]);
 
   // 4 primary categories for Section 2
-  const primaryCategories = CATEGORIES.filter((c) => c.slug !== "wedding");
+  const primaryCategories = categories.filter((c) => c.slug !== "wedding");
 
   return (
     <div className="flex flex-col font-sans overflow-x-hidden">
@@ -48,48 +55,62 @@ export default function HomePage() {
 
           {/* Hero Content Container */}
           <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20 lg:py-28 w-full">
-            <div className="max-w-2xl flex flex-col items-start">
-              {/* Campaign Tag */}
-              <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 bg-gold/20 border border-gold/40 text-gold-light text-[10px] sm:text-[11px] uppercase tracking-widest font-medium mb-4 sm:mb-6">
-                <Sparkles className="w-3.5 h-3.5 text-gold-light" />
-                <span>The Traditional Menswear Collection &apos;25</span>
+            <div className="max-w-2xl flex flex-col items-start gap-4 sm:gap-6">
+              {/* Luxury Badge */}
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-white/10 backdrop-blur-md border border-gold/40 text-gold-light text-[11px] sm:text-xs uppercase tracking-widest font-medium">
+                <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-gold animate-pulse" />
+                <span>Wedding & Festive Collection 2026</span>
               </div>
 
-              {/* Main Headline */}
-              <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl text-ivory font-normal leading-[1.12] tracking-wide mb-4 sm:mb-6">
-                Tradition, <br />
-                <span className="italic text-gold-light">Made Yours.</span>
-              </h1>
+              {/* Editorial Heading */}
+              <div className="space-y-2">
+                <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal leading-[1.15] tracking-tight text-ivory">
+                  {BRAND.tagline}
+                </h1>
+                <p className="text-sm sm:text-base lg:text-lg text-ivory-dark/85 font-light leading-relaxed max-w-xl">
+                  {BRAND.description} Experience the regal heritage of Indian craftsmanship with bespoke fits, pure fabrics, and exquisite zardozi embroideries.
+                </p>
+              </div>
 
-              {/* Supporting Copy */}
-              <p className="text-xs sm:text-base lg:text-lg text-charcoal-200 font-light leading-relaxed mb-6 sm:mb-8 max-w-xl">
-                Men&apos;s traditional wear for weddings, celebrations and every occasion worth dressing for.
-              </p>
-
-              {/* Primary & Secondary Action CTAs (Stack on small mobile) */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 w-full sm:w-auto">
+              {/* Dual Action CTAs */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto pt-2">
                 <Link href="/shop" className="w-full sm:w-auto">
-                  <Button variant="gold" size="lg" className="w-full shadow-lg font-bold text-charcoal-950">
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    className="w-full sm:w-auto bg-wine hover:bg-wine-800 text-white font-medium tracking-wide shadow-md"
+                  >
                     <span>Explore Collection</span>
                     <ArrowRight className="w-4 h-4 ml-2" />
                   </Button>
                 </Link>
 
-                <a
-                  href={BRAND.whatsAppLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full sm:w-auto"
-                >
+                <Link href="/contact" className="w-full sm:w-auto">
                   <Button
                     variant="outline"
                     size="lg"
-                    className="w-full border-ivory/50 text-ivory hover:bg-white/10 hover:border-white transition-colors"
+                    className="w-full sm:w-auto border-gold/70 text-gold hover:bg-gold hover:text-charcoal font-medium tracking-wide"
                   >
-                    <MessageSquare className="w-4 h-4 mr-2 text-gold-light" />
-                    <span>WhatsApp Us</span>
+                    <MessageSquare className="w-4 h-4 mr-2" />
+                    <span>WhatsApp Inquiry</span>
                   </Button>
-                </a>
+                </Link>
+              </div>
+
+              {/* Quick Trust Highlights */}
+              <div className="flex flex-wrap items-center gap-4 sm:gap-8 pt-4 sm:pt-6 border-t border-white/15 text-ivory-dark text-xs sm:text-sm font-light">
+                <div className="flex items-center gap-2">
+                  <Award className="w-4 h-4 text-gold shrink-0" />
+                  <span>Pure Silk & Brocade</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Scissors className="w-4 h-4 text-gold shrink-0" />
+                  <span>Custom Made-to-Measure</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <UserCheck className="w-4 h-4 text-gold shrink-0" />
+                  <span>Direct Stylist Consultation</span>
+                </div>
               </div>
             </div>
           </div>
@@ -97,31 +118,31 @@ export default function HomePage() {
       </section>
 
       {/* =========================================================================
-          SECTION 2 — SHOP BY CATEGORY
-          Four visual category cards in a 2-column mobile / 4-column desktop grid
+          SECTION 2 — CATEGORY SHOWCASE
+          4 Core Menswear Categories with immersive cards and hover elevations
           ========================================================================= */}
-      <section className="py-12 sm:py-16 lg:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+      <section className="py-12 sm:py-16 lg:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <SectionHeading
-          subtitle="Curated Silhouettes"
-          title="Shop by Category"
-          description="Explore our core traditional menswear silhouettes, crafted with authentic Indian weaves and contemporary precision tailoring."
+          subtitle="Curated Heritage"
+          title="Browse By Category"
+          description="Explore our hallmark styles tailored for weddings, festivals, ceremonies, and grand evening soirees."
         />
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mt-8 sm:mt-12">
           {primaryCategories.map((category) => (
             <Link
               key={category.id}
               href={`/collections/${category.slug}`}
-              className="group relative flex flex-col bg-white border border-beige overflow-hidden shadow-card hover:shadow-card-hover hover:border-gold transition-all duration-300"
+              className="group relative flex flex-col bg-ivory border border-beige-border hover:border-gold/60 transition-all duration-300 shadow-xs hover:shadow-md overflow-hidden"
             >
-              {/* Category Image with Compact Aspect Ratio on Mobile */}
-              <div className="relative aspect-[4/5] sm:aspect-[3/4] w-full overflow-hidden bg-ivory-dark">
+              {/* Category Image */}
+              <div className="relative aspect-[3/4] w-full overflow-hidden bg-charcoal/5">
                 <Image
-                  src={category.image}
+                  src={category.imageUrl}
                   alt={category.name}
                   fill
-                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 25vw"
-                  className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 25vw"
+                  className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-charcoal/90 via-charcoal/25 to-transparent opacity-80 group-hover:opacity-90 transition-opacity" />
 
@@ -139,7 +160,7 @@ export default function HomePage() {
               {/* Card Footer */}
               <div className="p-2.5 sm:p-4 bg-white flex items-center justify-between border-t border-beige/60">
                 <span className="text-[10px] sm:text-xs uppercase tracking-wider text-charcoal-500 font-medium truncate max-w-[90px] sm:max-w-none">
-                  {category.featuredFabric.split(",")[0]}
+                  Traditional Wear
                 </span>
                 <span className="text-[10px] sm:text-xs text-wine font-semibold uppercase tracking-wider flex items-center gap-1 group-hover:translate-x-1 transition-transform shrink-0">
                   <span>Explore</span>
@@ -163,192 +184,128 @@ export default function HomePage() {
             description="Our most revered ceremonial designs, tailored with master craftsmanship and timeless Indian elegance."
           />
 
-          {/* 4 Featured Product Cards (2 cols on mobile) */}
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mt-8 sm:mt-12">
             {featuredProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
 
-          {/* View All Collection CTA */}
           <div className="mt-8 sm:mt-12 text-center">
             <Link href="/shop">
-              <Button variant="primary" size="lg" className="w-full sm:w-auto shadow-md">
-                <span>View All Collection</span>
-                <ArrowRight className="w-4 h-4 ml-2" />
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-          SECTION 4 — MADE FOR THE OCCASION
-          2-column mobile / 4-column desktop grid with automated filter links
-          ========================================================================= */}
-      <section className="py-12 sm:py-16 lg:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <SectionHeading
-          subtitle="Ceremonial Dressing"
-          title="Made for the Occasion"
-          description="Every celebration demands a distinct presence. Discover traditional outfits tailored for each festive ritual."
-        />
-
-        {/* 4 Occasion Visual Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-          {OCCASIONS_DATA.map((occ) => (
-            <Link
-              key={occ.name}
-              href={occ.href}
-              className="group relative bg-white border border-beige overflow-hidden shadow-card hover:shadow-card-hover hover:border-wine transition-all duration-300 flex flex-col"
-            >
-              {/* Occasion Image */}
-              <div className="relative aspect-[4/5] w-full bg-ivory-dark overflow-hidden">
-                <Image
-                  src={occ.image}
-                  alt={occ.name}
-                  fill
-                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 25vw"
-                  className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-charcoal/90 via-charcoal/30 to-transparent" />
-
-                {/* Overlay Text */}
-                <div className="absolute bottom-2.5 sm:bottom-4 left-2.5 sm:left-4 right-2.5 sm:right-4 text-white">
-                  <span className="text-[9px] sm:text-[10px] uppercase tracking-luxury text-gold-light font-semibold block mb-0.5">
-                    Curated Edit
-                  </span>
-                  <h3 className="font-serif text-lg sm:text-2xl font-normal text-ivory">
-                    {occ.name}
-                  </h3>
-                  <p className="text-[10px] sm:text-xs text-charcoal-200 font-light mt-0.5 sm:mt-1 line-clamp-1">
-                    {occ.subtitle}
-                  </p>
-                </div>
-              </div>
-
-              {/* Bottom Action Strip */}
-              <div className="p-2.5 sm:p-4 bg-white flex items-center justify-between border-t border-beige/60">
-                <span className="text-[10px] sm:text-xs text-charcoal-500 font-light line-clamp-1 max-w-[80px] sm:max-w-[170px]">
-                  {occ.description.split(".")[0]}
-                </span>
-                <span className="text-[10px] sm:text-xs text-wine font-semibold uppercase tracking-wider flex items-center gap-1 group-hover:translate-x-1 transition-transform shrink-0">
-                  <span>Browse</span>
-                  <ChevronRight className="w-3 sm:w-3.5 h-3 sm:h-3.5" />
-                </span>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* =========================================================================
-          SECTION 5 — WHY ABFASHION
-          Responsive 3-card trust section
-          ========================================================================= */}
-      <section className="py-12 sm:py-16 lg:py-20 bg-ivory border-t border-beige w-full">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-12">
-            <span className="text-xs uppercase tracking-luxury text-gold font-semibold">
-              The ABFASHION Heritage
-            </span>
-            <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl text-charcoal font-normal mt-2">
-              Why ABFASHION
-            </h2>
-            <div className="w-12 h-[1.5px] bg-gold/50 mx-auto my-3" />
-            <p className="text-xs sm:text-sm text-charcoal-500 font-light leading-relaxed">
-              We blend centuries of Indian craft with structured, modern tailoring for the contemporary gentleman.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
-            {/* Point 1: Years of Experience */}
-            <div className="p-6 sm:p-8 bg-white border border-beige/80 flex flex-col items-center text-center shadow-card">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-wine text-white flex items-center justify-center mb-4 sm:mb-5">
-                <Award className="w-5 h-5 sm:w-6 sm:h-6 text-gold" />
-              </div>
-              <h3 className="font-serif text-lg sm:text-xl text-charcoal font-medium mb-2">
-                Years of Experience
-              </h3>
-              <p className="text-xs sm:text-sm text-charcoal-500 font-light leading-relaxed">
-                An established legacy in Indian menswear craft, dressing grooms and families across countless milestone celebrations.
-              </p>
-            </div>
-
-            {/* Point 2: Curated Traditional Wear */}
-            <div className="p-6 sm:p-8 bg-white border border-beige/80 flex flex-col items-center text-center shadow-card">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-wine text-white flex items-center justify-center mb-4 sm:mb-5">
-                <Scissors className="w-5 h-5 sm:w-6 sm:h-6 text-gold" />
-              </div>
-              <h3 className="font-serif text-lg sm:text-xl text-charcoal font-medium mb-2">
-                Curated Traditional Wear
-              </h3>
-              <p className="text-xs sm:text-sm text-charcoal-500 font-light leading-relaxed">
-                Hand-selected Banarasi silk jacquards, micro-velvets, and Awadhi chikankari tailored with structured canvas for an impeccable drape.
-              </p>
-            </div>
-
-            {/* Point 3: Personal Assistance */}
-            <div className="p-6 sm:p-8 bg-white border border-beige/80 flex flex-col items-center text-center shadow-card">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-wine text-white flex items-center justify-center mb-4 sm:mb-5">
-                <UserCheck className="w-5 h-5 sm:w-6 sm:h-6 text-gold" />
-              </div>
-              <h3 className="font-serif text-lg sm:text-xl text-charcoal font-medium mb-2">
-                Personal Assistance
-              </h3>
-              <p className="text-xs sm:text-sm text-charcoal-500 font-light leading-relaxed">
-                One-on-one styling guidance, bespoke fitting consultations, and customized size advice for grooms and bridal entourages.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-          SECTION 6 — FINAL CTA
-          Closing CTA with stacked mobile buttons
-          ========================================================================= */}
-      <section className="py-14 sm:py-20 lg:py-24 bg-wine text-white relative overflow-hidden">
-        {/* Subtle Background Lighting Accent */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-wine-500/20 via-transparent to-transparent pointer-events-none" />
-
-        <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
-          <span className="text-[10px] sm:text-xs uppercase tracking-luxury text-gold-light font-semibold mb-2 sm:mb-3">
-            Atelier Assistance & Styling
-          </span>
-
-          <h2 className="font-serif text-2xl sm:text-4xl lg:text-5xl text-ivory font-normal leading-tight mb-3 sm:mb-4">
-            Found something you like?
-          </h2>
-
-          <div className="w-12 sm:w-16 h-[1.5px] bg-gold/60 mx-auto mb-4 sm:mb-6" />
-
-          <p className="text-xs sm:text-base text-wine-100 font-light max-w-xl leading-relaxed mb-6 sm:mb-8">
-            Talk to ABFASHION about sizes, availability and styling. Our dedicated traditional fashion advisors are ready to assist you.
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 w-full sm:w-auto">
-            <a
-              href={BRAND.whatsAppLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full sm:w-auto"
-            >
-              <Button variant="gold" size="lg" className="w-full shadow-lg text-charcoal-950 font-bold">
-                <MessageSquare className="w-4 h-4 mr-2" />
-                <span>WhatsApp Us</span>
-              </Button>
-            </a>
-
-            <Link href="/contact" className="w-full sm:w-auto">
               <Button
                 variant="outline"
                 size="lg"
-                className="w-full border-ivory/60 text-ivory hover:bg-white/10 hover:border-white transition-colors"
+                className="border-charcoal text-charcoal hover:bg-charcoal hover:text-white"
               >
-                <span>Contact Us</span>
+                <span>View Complete Catalogue</span>
                 <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
             </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          SECTION 4 — OCCASION WEAR BANNER
+          High-conversion editorial split banner focusing on Wedding & Ceremonies
+          ========================================================================= */}
+      <section className="py-12 sm:py-16 lg:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div className="relative bg-charcoal text-white overflow-hidden border border-gold/30 shadow-md">
+          <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[420px] lg:min-h-[480px]">
+            {/* Left Narrative Column */}
+            <div className="lg:col-span-7 p-6 sm:p-10 lg:p-14 flex flex-col justify-center items-start gap-4 sm:gap-6 z-10">
+              <div className="inline-flex items-center gap-1.5 text-gold text-xs uppercase tracking-widest font-semibold">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>The Groom & Wedding Edit</span>
+              </div>
+
+              <h2 className="font-serif text-2xl sm:text-4xl lg:text-5xl font-normal leading-tight text-ivory">
+                Dressed For Your Life&apos;s Grandest Celebration
+              </h2>
+
+              <p className="text-xs sm:text-sm lg:text-base text-ivory-dark/80 font-light leading-relaxed max-w-xl">
+                From the auspicious Barat procession to the royal reception, explore ceremonial sherwanis and handcrafted achkans designed to command reverence and admiration.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <Link href="/collections/wedding">
+                  <Button
+                    variant="primary"
+                    size="md"
+                    className="bg-gold hover:bg-gold-600 text-charcoal font-semibold tracking-wide"
+                  >
+                    <span>Shop Wedding Edit</span>
+                    <ArrowRight className="w-4 h-4 ml-2" />
+                  </Button>
+                </Link>
+                <Link href="/contact">
+                  <Button
+                    variant="outline"
+                    size="md"
+                    className="border-white/40 text-ivory hover:bg-white hover:text-charcoal"
+                  >
+                    <span>Book Fitting Appointment</span>
+                  </Button>
+                </Link>
+              </div>
+            </div>
+
+            {/* Right Editorial Image Column */}
+            <div className="relative lg:col-span-5 min-h-[260px] lg:min-h-full">
+              <Image
+                src="https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=1200&q=80"
+                alt="ABFASHION Wedding Ceremonial Sherwani"
+                fill
+                className="object-cover object-top"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-charcoal via-transparent to-transparent opacity-80" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          SECTION 5 — BRAND VALUES & CRAFTSMANSHIP
+          3 Pillar Trust Badges establishing authenticity, tailoring & service
+          ========================================================================= */}
+      <section className="py-12 sm:py-16 bg-ivory border-t border-beige w-full">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="flex flex-col items-center text-center p-6 bg-white border border-beige-border">
+              <div className="w-12 h-12 rounded-full bg-gold/10 flex items-center justify-center text-gold mb-4">
+                <Award className="w-6 h-6" />
+              </div>
+              <h3 className="font-serif text-lg font-bold text-charcoal mb-2">
+                Pure Handpicked Fabrics
+              </h3>
+              <p className="text-xs text-charcoal-500 font-light leading-relaxed">
+                Raw Mulberry Silks, Banarasi Brocades, Velvets, and Breathable Linen Linings sourced directly from traditional weaving hubs.
+              </p>
+            </div>
+
+            <div className="flex flex-col items-center text-center p-6 bg-white border border-beige-border">
+              <div className="w-12 h-12 rounded-full bg-wine/10 flex items-center justify-center text-wine mb-4">
+                <Scissors className="w-6 h-6" />
+              </div>
+              <h3 className="font-serif text-lg font-bold text-charcoal mb-2">
+                Bespoke Fit Guarantee
+              </h3>
+              <p className="text-xs text-charcoal-500 font-light leading-relaxed">
+                Standard ready-to-wear sizing paired with complementary custom tailored alteration guidelines for the perfect regal silhouette.
+              </p>
+            </div>
+
+            <div className="flex flex-col items-center text-center p-6 bg-white border border-beige-border">
+              <div className="w-12 h-12 rounded-full bg-gold/10 flex items-center justify-center text-gold mb-4">
+                <UserCheck className="w-6 h-6" />
+              </div>
+              <h3 className="font-serif text-lg font-bold text-charcoal mb-2">
+                Direct Stylist Guidance
+              </h3>
+              <p className="text-xs text-charcoal-500 font-light leading-relaxed">
+                Connect with our in-house traditional menswear specialists via WhatsApp for matching turbans, dupattas, and footwear advice.
+              </p>
+            </div>
           </div>
         </div>
       </section>

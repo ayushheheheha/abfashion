@@ -2,7 +2,12 @@ import React from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ProductDetailClient } from "@/components/product/ProductDetailClient";
-import { getProductBySlug, PRODUCTS } from "@/data/products";
+import {
+  getStorefrontProductBySlug,
+  getStorefrontRelatedProducts,
+} from "@/lib/actions/storefront-actions";
+
+export const dynamic = "force-dynamic";
 
 interface ProductPageProps {
   params: {
@@ -10,35 +15,31 @@ interface ProductPageProps {
   };
 }
 
-export function generateStaticParams() {
-  return PRODUCTS.map((product) => ({
-    slug: product.slug,
-  }));
-}
-
-export function generateMetadata({ params }: ProductPageProps): Metadata {
-  const product = getProductBySlug(params.slug);
+export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
+  const product = await getStorefrontProductBySlug(params.slug);
   if (!product) {
     return {
       title: "Product Not Found | ABFASHION",
     };
   }
   return {
-    title: `${product.name} | ABFASHION`,
+    title: `${product.name} | ABFASHION Traditional Menswear`,
     description: product.description,
   };
 }
 
-export default function ProductPage({ params }: ProductPageProps) {
-  const product = getProductBySlug(params.slug);
+export default async function ProductPage({ params }: ProductPageProps) {
+  const product = await getStorefrontProductBySlug(params.slug);
 
   if (!product) {
     notFound();
   }
 
-  const relatedProducts = PRODUCTS.filter(
-    (p) => p.category === product.category && p.id !== product.id
-  ).slice(0, 4);
+  const relatedProducts = await getStorefrontRelatedProducts(
+    product.category,
+    product.id,
+    4
+  );
 
   return (
     <ProductDetailClient

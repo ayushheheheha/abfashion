@@ -1,29 +1,29 @@
+import { BUSINESS_CONFIG } from "@/lib/config/business";
 import { CartItem } from "@/types/cart";
 
 export const ABFASHION_CONFIG = {
-  brandName: "ABFASHION",
-  tagline: "Tradition, Made Yours.",
-  whatsapp: "+91 98765 43210",
-  whatsappRaw: "919876543210",
-  phone: "+91 (0) 11 4982 3000",
-  email: "care@abfashion.in",
-  instagram: "@abfashion.official",
-  instagramUrl: "https://instagram.com",
-  address: "Heritage Flagship Atelier, 42 Mehrauli Heritage Road, New Delhi, India",
+  brandName: BUSINESS_CONFIG.brandName,
+  tagline: BUSINESS_CONFIG.tagline,
+  whatsapp: BUSINESS_CONFIG.whatsapp,
+  whatsappRaw: BUSINESS_CONFIG.whatsappRaw,
+  phone: BUSINESS_CONFIG.phone,
+  email: BUSINESS_CONFIG.supportEmail,
+  instagram: BUSINESS_CONFIG.instagram,
+  instagramUrl: BUSINESS_CONFIG.instagramUrl,
+  address: BUSINESS_CONFIG.address,
 };
 
 export const BRAND = {
-  name: ABFASHION_CONFIG.brandName,
-  tagline: ABFASHION_CONFIG.tagline,
-  description:
-    "ABFASHION is an established men's traditional clothing brand dedicated to timeless Indian craft, bespoke tailoring, and modern festive elegance.",
-  supportEmail: ABFASHION_CONFIG.email,
-  supportPhone: ABFASHION_CONFIG.phone,
-  whatsAppNumber: ABFASHION_CONFIG.whatsapp,
-  whatsAppLink: `https://wa.me/${ABFASHION_CONFIG.whatsappRaw}?text=Hello%20ABFASHION%2C%20I%20would%20like%20to%20inquire%20about%20traditional%20menswear%20and%20styling.`,
-  instagramHandle: ABFASHION_CONFIG.instagram,
-  instagramUrl: ABFASHION_CONFIG.instagramUrl,
-  address: ABFASHION_CONFIG.address,
+  name: BUSINESS_CONFIG.brandName,
+  tagline: BUSINESS_CONFIG.tagline,
+  description: BUSINESS_CONFIG.description,
+  supportEmail: BUSINESS_CONFIG.supportEmail,
+  supportPhone: BUSINESS_CONFIG.phone,
+  whatsAppNumber: BUSINESS_CONFIG.whatsapp,
+  whatsAppLink: `https://wa.me/${BUSINESS_CONFIG.whatsappRaw}?text=Hello%20ABFASHION%2C%20I%20would%20like%20to%20inquire%20about%20traditional%20menswear%20and%20styling.`,
+  instagramHandle: BUSINESS_CONFIG.instagram,
+  instagramUrl: BUSINESS_CONFIG.instagramUrl,
+  address: BUSINESS_CONFIG.address,
 };
 
 export function generateWhatsAppOrderUrl(cartItems: CartItem[]): string {
@@ -133,6 +133,24 @@ export const OCCASIONS_DATA = [
     image:
       "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80",
     href: "/shop?occasion=Sangeet",
+  },
+];
+
+export const ATELIER_PROMISES = [
+  {
+    title: "100% Handcrafted",
+    description: "Every ensemble is cut, stitched, and embroidered by master Indian artisans.",
+    icon: "Sparkles",
+  },
+  {
+    title: "Bespoke Fitting",
+    description: "Personalized measurement consultation before finalizing your order.",
+    icon: "ShieldCheck",
+  },
+  {
+    title: "Direct WhatsApp Ordering",
+    description: "Speak directly with our senior stylists for bridal party curation.",
+    icon: "MessageSquare",
   },
 ];
 

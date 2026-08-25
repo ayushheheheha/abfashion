@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -11,109 +11,147 @@ import {
   Eye,
   Calendar,
   Sparkles,
+  Loader2,
+  RefreshCw,
+  Clock,
+  CheckCircle2,
+  AlertCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { MOCK_ENQUIRIES, Enquiry } from "@/data/enquiries";
 import { EnquiryDetailModal } from "@/components/admin/EnquiryDetailModal";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, cn } from "@/lib/utils";
 import { useToast } from "@/context/ToastContext";
-import { cn } from "@/lib/utils";
+import { getAdminEnquiriesAction } from "@/lib/actions/enquiry-actions";
+import { EnquiryStatusType } from "@/types/database";
 
 export default function AdminEnquiriesPage() {
   const { showToast } = useToast();
-  const [enquiries, setEnquiries] = useState<Enquiry[]>(MOCK_ENQUIRIES);
+  const [enquiries, setEnquiries] = useState<any[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+
   const [selectedStatus, setSelectedStatus] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeEnquiry, setActiveEnquiry] = useState<Enquiry | null>(null);
+  const [activeEnquiry, setActiveEnquiry] = useState<any | null>(null);
 
-  const handleStatusChange = (id: string, newStatus: Enquiry["status"]) => {
+  const fetchEnquiries = async () => {
+    setIsLoading(true);
+    try {
+      const res = await getAdminEnquiriesAction({
+        search: searchQuery,
+        status: selectedStatus,
+      });
+      setEnquiries(res.enquiries);
+      setTotalCount(res.totalCount);
+    } catch (err: any) {
+      showToast("Error", err.message || "Failed to fetch enquiries from database.", "error");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchEnquiries();
+  }, [selectedStatus]);
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    fetchEnquiries();
+  };
+
+  const handleStatusUpdated = (id: string, newStatus: EnquiryStatusType) => {
     setEnquiries((prev) =>
       prev.map((e) => (e.id === id ? { ...e, status: newStatus } : e))
     );
     if (activeEnquiry && activeEnquiry.id === id) {
-      setActiveEnquiry((prev) => (prev ? { ...prev, status: newStatus } : null));
+      setActiveEnquiry((prev: any) => ({ ...prev, status: newStatus }));
     }
-    showToast("Status Updated", `Enquiry ${id} set to ${newStatus}.`, "info");
   };
 
-  const filteredEnquiries = useMemo(() => {
-    return enquiries.filter((e) => {
-      if (selectedStatus !== "all" && e.status !== selectedStatus) {
-        return false;
-      }
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase().trim();
-        const matches =
-          e.customerName.toLowerCase().includes(q) ||
-          e.customerPhone.includes(q) ||
-          e.productName.toLowerCase().includes(q);
-        if (!matches) return false;
-      }
-      return true;
-    });
-  }, [enquiries, selectedStatus, searchQuery]);
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case "NEW":
+        return "bg-rose-50 text-rose-800 border-rose-200";
+      case "CONTACTED":
+        return "bg-amber-50 text-amber-800 border-amber-200";
+      case "IN_DISCUSSION":
+        return "bg-blue-50 text-blue-800 border-blue-200";
+      case "CLOSED":
+        return "bg-emerald-50 text-emerald-800 border-emerald-200";
+      default:
+        return "bg-gray-50 text-gray-800 border-gray-200";
+    }
+  };
 
   return (
     <div className="flex flex-col gap-6 font-sans">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 border border-beige-border shadow-xs">
         <div>
-          <h2 className="text-lg font-bold text-charcoal">
-            Ceremony Enquiries & Styling Leads
+          <h2 className="text-base sm:text-lg font-bold text-charcoal">
+            Customer Leads & Atelier Enquiries
           </h2>
           <p className="text-xs text-charcoal-500 font-light">
-            Customer sizing requests, stock check inquiries, and showroom appointment leads.
+            Manage bridal party, bespoke custom fitting, and WhatsApp product enquiries in real-time.
           </p>
         </div>
 
-        {/* Status Count Summary */}
-        <div className="flex items-center gap-2 text-xs">
-          <span className="px-2.5 py-1 bg-wine text-white font-bold">
-            {enquiries.filter((e) => e.status === "New").length} New
-          </span>
-          <span className="px-2.5 py-1 bg-amber-100 text-amber-900 border border-amber-300 font-semibold">
-            {enquiries.filter((e) => e.status === "Contacted").length} Contacted
-          </span>
-          <span className="px-2.5 py-1 bg-blue-100 text-blue-900 border border-blue-300 font-semibold">
-            {enquiries.filter((e) => e.status === "In Discussion").length} In Discussion
-          </span>
+        <div className="flex items-center gap-2.5">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={fetchEnquiries}
+            disabled={isLoading}
+            className="border-beige-border text-charcoal"
+          >
+            <RefreshCw className={cn("w-3.5 h-3.5 mr-1.5", isLoading && "animate-spin")} />
+            <span>Refresh</span>
+          </Button>
         </div>
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-white p-4 border border-beige-border shadow-xs items-center">
-        <div className="sm:col-span-8 relative">
+      <form onSubmit={handleSearch} className="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-white p-4 border border-beige-border shadow-xs items-center">
+        {/* Search */}
+        <div className="sm:col-span-7 relative">
           <Search className="w-4 h-4 text-charcoal-400 absolute left-3 top-2.5" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by customer name, phone number, or outfit..."
+            placeholder="Search by customer name, phone number, or notes..."
             className="w-full bg-ivory border border-beige-border text-xs pl-9 pr-3 py-2 text-charcoal focus:outline-none focus:border-wine"
           />
         </div>
 
-        <div className="sm:col-span-4">
+        {/* Status Filter */}
+        <div className="sm:col-span-5 flex gap-2">
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="w-full bg-ivory border border-beige-border text-xs p-2 text-charcoal font-medium focus:outline-none focus:border-wine"
+            className="w-full bg-ivory border border-beige-border text-xs p-2 text-charcoal focus:outline-none focus:border-wine"
           >
-            <option value="all">All Enquiries ({enquiries.length})</option>
-            <option value="New">New Enquiries</option>
-            <option value="Contacted">Contacted</option>
-            <option value="In Discussion">In Discussion</option>
-            <option value="Closed">Closed</option>
+            <option value="all">All Statuses</option>
+            <option value="NEW">New</option>
+            <option value="CONTACTED">Contacted</option>
+            <option value="IN_DISCUSSION">In Discussion</option>
+            <option value="CLOSED">Closed</option>
           </select>
+
+          <Button type="submit" size="sm" variant="primary" className="bg-charcoal text-white shrink-0">
+            Search
+          </Button>
         </div>
-      </div>
+      </form>
 
       {/* Enquiries Table */}
       <div className="bg-white border border-beige-border shadow-xs overflow-hidden">
         <div className="px-5 py-3 border-b border-beige-border flex items-center justify-between text-xs text-charcoal-500 font-semibold uppercase tracking-wider bg-ivory">
           <span>
-            Displaying <strong className="text-charcoal">{filteredEnquiries.length}</strong> Leads
+            Displaying <strong className="text-charcoal">{enquiries.length}</strong> of{" "}
+            {totalCount} Total Leads in Database
           </span>
+          {isLoading && <Loader2 className="w-4 h-4 animate-spin text-wine" />}
         </div>
 
         <div className="overflow-x-auto">
@@ -121,121 +159,125 @@ export default function AdminEnquiriesPage() {
             <thead>
               <tr className="border-b border-beige-border text-charcoal uppercase font-bold text-[11px] tracking-wider bg-ivory/60">
                 <th className="p-3.5">Customer</th>
-                <th className="p-3.5">Product & Size</th>
                 <th className="p-3.5">Phone / WhatsApp</th>
+                <th className="p-3.5">Enquired Outfit(s)</th>
+                <th className="p-3.5">Source</th>
                 <th className="p-3.5">Date</th>
                 <th className="p-3.5">Status</th>
                 <th className="p-3.5 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-beige/80">
-              {filteredEnquiries.map((enq) => {
-                const rawPhone = enq.customerPhone.replace(/[^0-9]/g, "");
-                const whatsAppUrl = `https://wa.me/${rawPhone}?text=${encodeURIComponent(
-                  `Hello ${enq.customerName}, following up on your ABFASHION enquiry for ${enq.productName}.`
-                )}`;
-
-                return (
+              {enquiries.length === 0 && !isLoading ? (
+                <tr>
+                  <td colSpan={7} className="p-8 text-center text-charcoal-400">
+                    No customer enquiries found matching the criteria.
+                  </td>
+                </tr>
+              ) : (
+                enquiries.map((enq) => (
                   <tr key={enq.id} className="hover:bg-ivory/40 transition-colors">
-                    {/* Customer */}
-                    <td className="p-3.5">
-                      <span className="font-bold text-charcoal block">{enq.customerName}</span>
-                      <span className="text-[11px] text-charcoal-400">{enq.customerEmail}</span>
+                    {/* Customer Name */}
+                    <td className="p-3.5 font-medium text-charcoal">
+                      <div className="font-bold text-xs">{enq.customerName}</div>
+                      {enq.customerEmail && enq.customerEmail !== "N/A" && (
+                        <span className="text-[10px] text-charcoal-400 block truncate">
+                          {enq.customerEmail}
+                        </span>
+                      )}
                     </td>
 
-                    {/* Product */}
+                    {/* Phone / WhatsApp */}
                     <td className="p-3.5">
-                      <div className="flex items-center gap-2.5 max-w-xs">
+                      <a
+                        href={`https://wa.me/${enq.customerPhone.replace(/[^0-9]/g, "")}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-wine hover:underline inline-flex items-center gap-1"
+                      >
+                        <Phone className="w-3 h-3 text-emerald-600" />
+                        <span>{enq.customerPhone}</span>
+                      </a>
+                    </td>
+
+                    {/* Outfit Snapshot */}
+                    <td className="p-3.5">
+                      <div className="flex items-center gap-2.5">
                         <div className="relative w-8 h-11 bg-ivory border border-beige shrink-0 overflow-hidden">
                           <Image
-                            src={enq.productImage}
+                            src={enq.productThumbnail || "/images/placeholder.jpg"}
                             alt={enq.productName}
                             fill
                             className="object-cover object-top"
                           />
                         </div>
-                        <div className="min-w-0">
-                          <span className="font-medium text-charcoal truncate block">
+                        <div className="min-w-0 max-w-xs">
+                          <span className="font-medium text-charcoal block truncate">
                             {enq.productName}
                           </span>
-                          <span className="text-[10px] text-charcoal-400 block">
-                            Size: <strong className="text-wine">{enq.selectedSize}</strong> • {formatPrice(enq.productPrice)}
+                          <span className="text-[10px] text-charcoal-400">
+                            {enq.itemCount > 1
+                              ? `+ ${enq.itemCount - 1} more items`
+                              : `Size: ${enq.selectedSize} • Qty: ${enq.quantity}`}
                           </span>
                         </div>
                       </div>
                     </td>
 
-                    {/* Phone */}
+                    {/* Source */}
                     <td className="p-3.5">
-                      <a
-                        href={whatsAppUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-charcoal hover:text-wine font-medium inline-flex items-center gap-1.5"
-                      >
-                        <MessageSquare className="w-3.5 h-3.5 text-emerald-700" />
-                        <span>{enq.customerPhone}</span>
-                      </a>
+                      <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 bg-ivory border border-beige text-charcoal-600">
+                        {enq.source}
+                      </span>
                     </td>
 
                     {/* Date */}
-                    <td className="p-3.5 text-charcoal-500 text-[11px]">
+                    <td className="p-3.5 text-charcoal-500 text-[11px] whitespace-nowrap">
                       {new Date(enq.createdAt).toLocaleDateString("en-IN", {
-                        month: "short",
                         day: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
+                        month: "short",
+                        year: "numeric",
                       })}
                     </td>
 
-                    {/* Status Dropdown */}
+                    {/* Status Badge */}
                     <td className="p-3.5">
-                      <select
-                        value={enq.status}
-                        onChange={(e) => handleStatusChange(enq.id, e.target.value as any)}
+                      <span
                         className={cn(
-                          "text-[10px] font-bold uppercase tracking-wider py-1 px-2 border focus:outline-none",
-                          enq.status === "New" && "bg-wine text-white border-wine",
-                          enq.status === "Contacted" && "bg-amber-50 text-amber-900 border-amber-300",
-                          enq.status === "In Discussion" && "bg-blue-50 text-blue-900 border-blue-300",
-                          enq.status === "Closed" && "bg-emerald-50 text-emerald-900 border-emerald-300"
+                          "px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider border",
+                          getStatusBadge(enq.status)
                         )}
                       >
-                        <option value="New">New</option>
-                        <option value="Contacted">Contacted</option>
-                        <option value="In Discussion">In Discussion</option>
-                        <option value="Closed">Closed</option>
-                      </select>
+                        {enq.status.replace("_", " ")}
+                      </span>
                     </td>
 
-                    {/* Action */}
+                    {/* Actions */}
                     <td className="p-3.5 text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setActiveEnquiry(enq)}
-                          className="text-xs border-beige-border text-charcoal hover:border-wine hover:text-wine py-1 px-2.5"
-                        >
-                          <Eye className="w-3.5 h-3.5 mr-1" />
-                          <span>View</span>
-                        </Button>
-                      </div>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setActiveEnquiry(enq)}
+                        className="border-beige-border text-charcoal text-xs hover:border-wine hover:text-wine"
+                      >
+                        <Eye className="w-3.5 h-3.5 mr-1" />
+                        <span>View</span>
+                      </Button>
                     </td>
                   </tr>
-                );
-              })}
+                ))
+              )}
             </tbody>
           </table>
         </div>
       </div>
 
-      {/* Detail Modal */}
+      {/* Detailed Modal */}
       <EnquiryDetailModal
+        enquiry={activeEnquiry}
         isOpen={Boolean(activeEnquiry)}
         onClose={() => setActiveEnquiry(null)}
-        enquiry={activeEnquiry}
-        onStatusChange={handleStatusChange}
+        onStatusUpdated={handleStatusUpdated}
       />
     </div>
   );

@@ -2,15 +2,15 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { MessageSquare, Phone, Send, CheckCircle2, Sparkles } from "lucide-react";
+import { MessageSquare, Phone, Send, CheckCircle2, Sparkles, Loader2 } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { Select } from "@/components/ui/Select";
 import { Product, ProductSize, ProductColour } from "@/types/product";
 import { formatPrice } from "@/lib/utils";
 import { BRAND } from "@/lib/constants";
 import { useToast } from "@/context/ToastContext";
+import { createCustomerEnquiryAction } from "@/lib/actions/enquiry-actions";
 
 interface ProductEnquiryModalProps {
   isOpen: boolean;
@@ -33,7 +33,9 @@ export function ProductEnquiryModal({
   const [enquiryType, setEnquiryType] = useState("availability");
   const [ceremonyDate, setCeremonyDate] = useState("");
   const [message, setMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const chosenSizeLabel = selectedSize || "M (Standard)";
 
@@ -45,20 +47,65 @@ export function ProductEnquiryModal({
     }. Additional Notes: ${message || "Please share delivery timelines and availability."}`
   )}`;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !phone) {
-      showToast("Please provide your name and phone number", undefined, "error");
+    setErrorMessage(null);
+
+    if (!name.trim()) {
+      setErrorMessage("Please enter your name.");
       return;
     }
-    setIsSubmitted(true);
-    showToast("Enquiry Logged", "Our master stylist will reach out shortly.", "success");
+    if (!phone.trim() || phone.replace(/\D/g, "").length < 10) {
+      setErrorMessage("Please enter a valid 10-digit phone or WhatsApp number.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const fullMessage = `Subject: ${enquiryType}${
+        ceremonyDate ? ` | Ceremony Date: ${ceremonyDate}` : ""
+      }${message ? ` | Notes: ${message}` : ""}`;
+
+      await createCustomerEnquiryAction({
+        customerName: name.trim(),
+        customerPhone: phone.trim(),
+        message: fullMessage,
+        source: "PRODUCT",
+        items: [
+          {
+            productId: product.id,
+            selectedSize: selectedSize || "M",
+            quantity: 1,
+          },
+        ],
+      });
+
+      setIsSubmitted(true);
+      showToast(
+        "Enquiry Received",
+        "The ABFASHION styling team will connect with you on WhatsApp shortly.",
+        "success"
+      );
+    } catch (err: any) {
+      setErrorMessage(err.message || "Failed to submit enquiry. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleReset = () => {
+    setName("");
+    setPhone("");
+    setMessage("");
+    setIsSubmitted(false);
+    setErrorMessage(null);
+    onClose();
   };
 
   return (
     <Modal
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={handleReset}
       title="Product Enquiry & Atelier Styling"
       maxWidth="lg"
     >
@@ -74,125 +121,165 @@ export function ProductEnquiryModal({
             />
           </div>
           <div className="flex-1 min-w-0">
-            <span className="text-[10px] uppercase tracking-widest text-gold-dark font-semibold block">
-              {product.subcategory}
+            <span className="text-[10px] uppercase tracking-widest text-gold-dark font-bold block">
+              {product.category}
             </span>
-            <h4 className="font-serif text-sm sm:text-base text-charcoal font-medium truncate">
+            <h4 className="font-serif text-sm font-semibold text-charcoal truncate">
               {product.name}
             </h4>
-            <div className="flex items-center gap-2 text-[11px] text-charcoal-500 mt-0.5">
-              <span>Size: <strong className="text-wine font-bold">{chosenSizeLabel}</strong></span>
+            <div className="flex items-center gap-3 text-charcoal-600 mt-1">
+              <span>{formatPrice(product.price)}</span>
               <span>•</span>
-              <span>Colour: <strong className="text-charcoal">{selectedColour.name}</strong></span>
+              <span>Size: <strong>{chosenSizeLabel}</strong></span>
               <span>•</span>
-              <strong className="text-charcoal font-bold">{formatPrice(product.price)}</strong>
+              <span>{selectedColour.name}</span>
             </div>
           </div>
         </div>
 
         {isSubmitted ? (
-          <div className="py-8 flex flex-col items-center text-center gap-3">
-            <CheckCircle2 className="w-12 h-12 text-emerald-700" />
-            <h4 className="font-serif text-2xl text-charcoal">
-              Enquiry Received, {name}
+          <div className="p-6 bg-ivory border border-gold/40 flex flex-col items-center text-center gap-3">
+            <div className="w-12 h-12 rounded-full bg-gold/15 flex items-center justify-center text-gold">
+              <CheckCircle2 className="w-6 h-6" />
+            </div>
+            <h4 className="font-serif text-base font-bold text-charcoal">
+              Enquiry Successfully Received
             </h4>
-            <p className="text-xs text-charcoal-500 max-w-sm leading-relaxed">
-              Our bridal and ceremonial styling concierge will contact you via WhatsApp / Call at{" "}
-              <strong className="text-charcoal">{phone}</strong> within 24 hours.
+            <p className="text-xs text-charcoal-500 font-light leading-relaxed max-w-sm">
+              Thank you, <strong>{name}</strong>! Our traditional menswear styling concierge has received your request regarding the <em>{product.name}</em> and will get in touch on WhatsApp ({phone}) shortly.
             </p>
-            <div className="flex gap-2 mt-4">
+            <div className="pt-2 flex flex-col sm:flex-row gap-2 w-full max-w-xs">
               <a
                 href={whatsAppEnquiryUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                className="w-full"
               >
-                <Button variant="gold" size="sm">
-                  <MessageSquare className="w-4 h-4 mr-1.5" />
-                  <span>Open WhatsApp Chat</span>
+                <Button
+                  variant="gold"
+                  size="sm"
+                  className="w-full text-charcoal font-bold flex items-center justify-center gap-1.5"
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  <span>Open on WhatsApp</span>
                 </Button>
               </a>
-              <Button variant="outline" size="sm" onClick={onClose}>
-                Close
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleReset}
+                className="w-full border-beige-border text-charcoal"
+              >
+                Done
               </Button>
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            {errorMessage && (
+              <div className="p-3 bg-red-50 border border-red-200 text-xs text-red-700 font-medium rounded-xs">
+                {errorMessage}
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <Input
-                label="Your Name *"
-                placeholder="e.g. Vikram Singhania"
+                label="Full Name *"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. Rahul Sharma"
+                disabled={isSubmitting}
                 required
               />
               <Input
-                label="WhatsApp / Contact Number *"
+                label="Phone / WhatsApp Number *"
                 type="tel"
-                placeholder="+91 98765 43210"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
+                placeholder="+91 98765 43210"
+                disabled={isSubmitting}
                 required
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Select
-                label="Enquiry Nature"
-                value={enquiryType}
-                onChange={(e) => setEnquiryType(e.target.value)}
-                options={[
-                  { label: "Check Size & Ready Stock", value: "availability" },
-                  { label: "Custom Sizing & Alteration Request", value: "custom-fit" },
-                  { label: "Groomsmen Matching Group Order", value: "bulk-order" },
-                  { label: "Book Showroom / Video Consultation", value: "consultation" },
-                ]}
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="flex flex-col gap-1">
+                <label className="text-xs uppercase tracking-wider text-charcoal font-semibold">
+                  Enquiry Subject
+                </label>
+                <select
+                  value={enquiryType}
+                  onChange={(e) => setEnquiryType(e.target.value)}
+                  disabled={isSubmitting}
+                  className="w-full bg-white border border-beige-border text-xs p-2.5 text-charcoal focus:outline-none focus:border-wine"
+                >
+                  <option value="availability">Stock & Delivery Timeline</option>
+                  <option value="custom-sizing">Custom Measurement & Tailoring</option>
+                  <option value="styling-guidance">Matching Accessories & Styling Advice</option>
+                  <option value="groom-consultation">Full Wedding Groom Consultation</option>
+                </select>
+              </div>
+
               <Input
-                label="Ceremony / Target Date"
+                label="Ceremony / Event Date"
                 type="date"
                 value={ceremonyDate}
                 onChange={(e) => setCeremonyDate(e.target.value)}
+                disabled={isSubmitting}
               />
             </div>
 
             <div className="flex flex-col gap-1">
               <label className="text-xs uppercase tracking-wider text-charcoal font-semibold">
-                Your Message / Specific Questions
+                Additional Questions / Specific Customizations
               </label>
               <textarea
-                rows={2}
+                rows={3}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="Ask about fabric feel, accessories coordination, or delivery timelines..."
-                className="w-full bg-white border border-beige-border text-xs p-2.5 focus:outline-none focus:border-wine"
+                placeholder="Ask about fabric feel, color swatches, dupatta styling, or expedite options..."
+                disabled={isSubmitting}
+                className="w-full bg-white border border-beige-border text-xs p-2.5 text-charcoal focus:outline-none focus:border-wine"
               />
             </div>
 
-            {/* Quick WhatsApp or Form Submit */}
-            <div className="flex flex-col gap-2 pt-2 border-t border-beige">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <a
-                  href={whatsAppEnquiryUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full"
-                >
-                  <Button variant="gold" size="md" type="button" className="w-full">
-                    <MessageSquare className="w-4 h-4 mr-2" />
-                    <span>Instant WhatsApp</span>
-                  </Button>
-                </a>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2 border-t border-beige">
+              <span className="text-[11px] text-charcoal-400 font-light flex items-center gap-1">
+                <Sparkles className="w-3 h-3 text-gold" />
+                <span>Direct concierge response via WhatsApp</span>
+              </span>
 
-                <Button variant="primary" size="md" type="submit" className="w-full">
-                  <Send className="w-4 h-4 mr-2" />
-                  <span>Send Atelier Request</span>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  type="button"
+                  onClick={handleReset}
+                  disabled={isSubmitting}
+                  className="border-beige-border text-charcoal"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="bg-wine hover:bg-wine-800 text-white flex items-center gap-1.5"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>Sending...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-3.5 h-3.5" />
+                      <span>Submit Enquiry</span>
+                    </>
+                  )}
                 </Button>
               </div>
-
-              <span className="text-[10px] text-charcoal-400 text-center">
-                Dedicated response within 2 hours during atelier operational hours.
-              </span>
             </div>
           </form>
         )}

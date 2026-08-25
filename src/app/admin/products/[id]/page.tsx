@@ -1,7 +1,9 @@
 import React from "react";
 import { notFound } from "next/navigation";
-import { PRODUCTS } from "@/data/products";
 import { ProductForm } from "@/components/admin/ProductForm";
+import { getAdminProductById } from "@/lib/actions/product-actions";
+
+export const dynamic = "force-dynamic";
 
 interface EditProductPageProps {
   params: {
@@ -9,14 +11,12 @@ interface EditProductPageProps {
   };
 }
 
-export function generateStaticParams() {
-  return PRODUCTS.map((product) => ({
-    id: product.id,
-  }));
-}
+export default async function EditProductPage({ params }: EditProductPageProps) {
+  const product = await getAdminProductById(params.id);
 
-export default function EditProductPage({ params }: EditProductPageProps) {
-  const product = PRODUCTS.find((p) => p.id === params.id) || PRODUCTS[0];
+  if (!product) {
+    notFound();
+  }
 
   return (
     <div>

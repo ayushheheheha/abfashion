@@ -10,6 +10,7 @@ import {
   Send,
   CheckCircle2,
   Sparkles,
+  Loader2,
 } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -18,6 +19,7 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { ABFASHION_CONFIG, BRAND } from "@/lib/constants";
 import { useToast } from "@/context/ToastContext";
+import { createCustomerEnquiryAction } from "@/lib/actions/enquiry-actions";
 
 export default function ContactPage() {
   const { showToast } = useToast();
@@ -26,20 +28,46 @@ export default function ContactPage() {
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState("general");
   const [message, setMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !phone) {
-      showToast("Missing Required Fields", "Please enter your name and phone number.", "error");
+    setErrorMessage(null);
+
+    if (!name.trim()) {
+      setErrorMessage("Please enter your name.");
       return;
     }
-    setIsSubmitted(true);
-    showToast(
-      "Message Received",
-      "Our traditional styling concierge will respond within 24 hours.",
-      "success"
-    );
+    if (!phone.trim() || phone.replace(/\D/g, "").length < 10) {
+      setErrorMessage("Please enter a valid 10-digit phone or WhatsApp number.");
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const fullMessage = `Subject: ${subject}${message ? ` | ${message}` : ""}`;
+      await createCustomerEnquiryAction({
+        customerName: name.trim(),
+        customerPhone: phone.trim(),
+        customerEmail: email.trim() || undefined,
+        message: fullMessage,
+        source: "CONTACT",
+      });
+
+      setIsSubmitted(true);
+      showToast(
+        "Enquiry Received",
+        "The ABFASHION styling team will connect with you on WhatsApp shortly.",
+        "success"
+      );
+    } catch (err: any) {
+      setErrorMessage(err.message || "Failed to submit message. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -49,134 +77,121 @@ export default function ContactPage() {
       <div className="mt-4 mb-10 text-center">
         <SectionHeading
           subtitle="Atelier Concierge"
-          title="Contact ABFASHION"
-          description="Speak with our ceremonial menswear stylists regarding sizing, bespoke tailoring, group orders, or store appointments."
+          title="Connect With Our Stylists"
+          description="Whether you require custom bespoke sizing, groom consultation, or instant WhatsApp styling advice, our dedicated team is here to assist."
         />
       </div>
 
-      {/* 1. Four Dedicated Contact Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
-        {/* Card 1: WhatsApp */}
-        <a
-          href={BRAND.whatsAppLink}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="p-5 bg-white border border-beige hover:border-gold transition-all duration-200 shadow-xs hover:shadow-md flex flex-col justify-between group"
-        >
-          <div>
-            <div className="w-10 h-10 bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
-              <MessageSquare className="w-5 h-5" />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        {/* Left: Direct Contact Channels (5 cols on lg) */}
+        <div className="lg:col-span-5 flex flex-col gap-6">
+          {/* WhatsApp Direct Highlight Box */}
+          <div className="p-6 bg-charcoal text-white border border-gold/40 shadow-sm relative overflow-hidden">
+            <div className="flex items-center gap-2 text-gold text-xs uppercase tracking-widest font-bold mb-2">
+              <Sparkles className="w-4 h-4" />
+              <span>Instant Concierge</span>
             </div>
-            <h4 className="font-serif text-lg text-charcoal font-medium">WhatsApp</h4>
-            <p className="text-xs text-charcoal-500 mt-1 font-light">
-              Instant styling, size confirmation & photos
-            </p>
-          </div>
-          <span className="text-xs text-wine font-semibold mt-4 block">
-            {ABFASHION_CONFIG.whatsapp} →
-          </span>
-        </a>
-
-        {/* Card 2: Phone */}
-        <a
-          href={`tel:${ABFASHION_CONFIG.phone}`}
-          className="p-5 bg-white border border-beige hover:border-gold transition-all duration-200 shadow-xs hover:shadow-md flex flex-col justify-between group"
-        >
-          <div>
-            <div className="w-10 h-10 bg-ivory text-gold-dark border border-gold/30 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
-              <Phone className="w-5 h-5" />
-            </div>
-            <h4 className="font-serif text-lg text-charcoal font-medium">Phone Support</h4>
-            <p className="text-xs text-charcoal-500 mt-1 font-light">
-              Direct atelier concierge line (10 AM - 8 PM)
-            </p>
-          </div>
-          <span className="text-xs text-wine font-semibold mt-4 block">
-            {ABFASHION_CONFIG.phone} →
-          </span>
-        </a>
-
-        {/* Card 3: Email */}
-        <a
-          href={`mailto:${ABFASHION_CONFIG.email}`}
-          className="p-5 bg-white border border-beige hover:border-gold transition-all duration-200 shadow-xs hover:shadow-md flex flex-col justify-between group"
-        >
-          <div>
-            <div className="w-10 h-10 bg-ivory text-wine border border-wine/20 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
-              <Mail className="w-5 h-5" />
-            </div>
-            <h4 className="font-serif text-lg text-charcoal font-medium">Email Desk</h4>
-            <p className="text-xs text-charcoal-500 mt-1 font-light">
-              Inquiries, press & bespoke orders
-            </p>
-          </div>
-          <span className="text-xs text-wine font-semibold mt-4 block">
-            {ABFASHION_CONFIG.email} →
-          </span>
-        </a>
-
-        {/* Card 4: Instagram */}
-        <a
-          href={ABFASHION_CONFIG.instagramUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="p-5 bg-white border border-beige hover:border-gold transition-all duration-200 shadow-xs hover:shadow-md flex flex-col justify-between group"
-        >
-          <div>
-            <div className="w-10 h-10 bg-rose-50 text-rose-800 border border-rose-200 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
-              <Instagram className="w-5 h-5" />
-            </div>
-            <h4 className="font-serif text-lg text-charcoal font-medium">Instagram</h4>
-            <p className="text-xs text-charcoal-500 mt-1 font-light">
-              New arrivals, groom edits & real weddings
-            </p>
-          </div>
-          <span className="text-xs text-wine font-semibold mt-4 block">
-            {ABFASHION_CONFIG.instagram} →
-          </span>
-        </a>
-      </div>
-
-      {/* 2. Concise Enquiry Form & Atelier Address */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left: Address & Hours (5 cols) */}
-        <div className="lg:col-span-5 p-6 bg-charcoal text-white border border-gold/20 shadow-card flex flex-col justify-between">
-          <div>
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-gold/20 text-gold-light text-[10px] uppercase tracking-widest font-semibold mb-4">
-              <Sparkles className="w-3 h-3 text-gold" />
-              <span>Flagship Atelier</span>
-            </div>
-
-            <h3 className="font-serif text-2xl text-ivory font-normal mb-1">
-              ABFASHION Atelier
+            <h3 className="font-serif text-2xl text-ivory font-normal mb-2">
+              Order via WhatsApp
             </h3>
-            <p className="text-xs text-gold-light font-light tracking-wide mb-6">
-              Bespoke Menswear & Ceremonial Tailoring
+            <p className="text-xs text-charcoal-200 font-light leading-relaxed mb-6">
+              Skip traditional checkouts. Send your desired designs, sizes, or bespoke measurements directly to our master stylists for immediate confirmation.
             </p>
 
-            <div className="flex flex-col gap-4 text-xs text-charcoal-200">
-              <div className="flex items-start gap-3">
-                <MapPin className="w-4 h-4 text-gold shrink-0 mt-0.5" />
-                <span className="leading-relaxed">{ABFASHION_CONFIG.address}</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <Phone className="w-4 h-4 text-gold shrink-0" />
-                <span>{ABFASHION_CONFIG.phone}</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <Mail className="w-4 h-4 text-gold shrink-0" />
-                <span>{ABFASHION_CONFIG.email}</span>
-              </div>
-            </div>
+            <a
+              href={BRAND.whatsAppLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block w-full"
+            >
+              <Button
+                variant="gold"
+                size="md"
+                className="w-full text-charcoal-950 font-bold justify-center"
+              >
+                <MessageSquare className="w-4 h-4 mr-2" />
+                <span>Chat on WhatsApp ({ABFASHION_CONFIG.whatsapp})</span>
+              </Button>
+            </a>
           </div>
 
-          <div className="mt-8 pt-4 border-t border-charcoal-600 text-[11px] text-charcoal-300">
-            <span>Operational Hours: Monday – Sunday (11:00 AM – 8:30 PM IST)</span>
+          {/* Contact Details List */}
+          <div className="p-6 bg-white border border-beige flex flex-col gap-5 shadow-xs">
+            <h4 className="font-serif text-lg text-charcoal font-medium border-b border-beige pb-3">
+              Atelier Information
+            </h4>
+
+            <div className="flex items-start gap-3.5">
+              <div className="w-8 h-8 rounded-full bg-ivory border border-beige flex items-center justify-center text-wine shrink-0">
+                <Phone className="w-4 h-4" />
+              </div>
+              <div>
+                <span className="text-[10px] uppercase tracking-wider text-charcoal-400 font-semibold block">
+                  Direct Stylist Phone
+                </span>
+                <a
+                  href={`tel:${ABFASHION_CONFIG.phone.replace(/[^0-9+]/g, "")}`}
+                  className="text-xs font-semibold text-charcoal hover:text-wine transition-colors"
+                >
+                  {ABFASHION_CONFIG.phone}
+                </a>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3.5">
+              <div className="w-8 h-8 rounded-full bg-ivory border border-beige flex items-center justify-center text-wine shrink-0">
+                <Mail className="w-4 h-4" />
+              </div>
+              <div>
+                <span className="text-[10px] uppercase tracking-wider text-charcoal-400 font-semibold block">
+                  Email Assistance
+                </span>
+                <a
+                  href={`mailto:${ABFASHION_CONFIG.email}`}
+                  className="text-xs font-semibold text-charcoal hover:text-wine transition-colors"
+                >
+                  {ABFASHION_CONFIG.email}
+                </a>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3.5">
+              <div className="w-8 h-8 rounded-full bg-ivory border border-beige flex items-center justify-center text-wine shrink-0">
+                <Instagram className="w-4 h-4" />
+              </div>
+              <div>
+                <span className="text-[10px] uppercase tracking-wider text-charcoal-400 font-semibold block">
+                  Instagram Couture Showcase
+                </span>
+                <a
+                  href={BRAND.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs font-semibold text-charcoal hover:text-wine transition-colors"
+                >
+                  {BRAND.instagramHandle}
+                </a>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3.5">
+              <div className="w-8 h-8 rounded-full bg-ivory border border-beige flex items-center justify-center text-wine shrink-0">
+                <MapPin className="w-4 h-4" />
+              </div>
+              <div>
+                <span className="text-[10px] uppercase tracking-wider text-charcoal-400 font-semibold block">
+                  Heritage Flagship Atelier
+                </span>
+                <span className="text-xs text-charcoal-600 font-light leading-relaxed block">
+                  {BRAND.address}
+                </span>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Right: Simple Enquiry Form (7 cols) */}
-        <div className="lg:col-span-7 p-6 sm:p-8 bg-white border border-beige shadow-card">
+        {/* Right: Message / Consultation Enquiry Form (7 cols on lg) */}
+        <div className="lg:col-span-7 p-6 sm:p-8 bg-white border border-beige shadow-xs">
           <div className="mb-6">
             <span className="text-xs uppercase tracking-luxury text-gold-dark font-bold">
               Send a Message
@@ -193,8 +208,8 @@ export default function ContactPage() {
                 Message Sent, {name}
               </h4>
               <p className="text-xs text-charcoal-500 max-w-sm leading-relaxed">
-                Thank you for reaching out. An ABFASHION advisor will get in touch on{" "}
-                <strong className="text-charcoal">{phone}</strong> shortly.
+                Thank you for reaching out. An ABFASHION styling advisor will get in touch on{" "}
+                <strong className="text-charcoal">{phone}</strong> via WhatsApp shortly.
               </p>
               <Button
                 variant="outline"
@@ -213,12 +228,19 @@ export default function ContactPage() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+              {errorMessage && (
+                <div className="p-3 bg-red-50 border border-red-200 text-xs text-red-700 font-medium rounded-xs">
+                  {errorMessage}
+                </div>
+              )}
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Input
                   label="Your Name *"
                   placeholder="e.g. Rahul Sharma"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
+                  disabled={isSubmitting}
                   required
                 />
                 <Input
@@ -227,6 +249,7 @@ export default function ContactPage() {
                   placeholder="+91 98765 43210"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
+                  disabled={isSubmitting}
                   required
                 />
               </div>
@@ -238,11 +261,13 @@ export default function ContactPage() {
                   placeholder="rahul@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  disabled={isSubmitting}
                 />
                 <Select
                   label="Inquiry Topic"
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
+                  disabled={isSubmitting}
                   options={[
                     { label: "Groom Sherwani Consultation", value: "sherwani" },
                     { label: "Bespoke Size / Alterations", value: "custom-sizing" },
@@ -262,14 +287,30 @@ export default function ContactPage() {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Tell us what you're looking for, upcoming ceremony dates, or specific sizes..."
+                  disabled={isSubmitting}
                   className="w-full bg-white border border-beige-border text-xs p-3 text-charcoal focus:outline-none focus:border-wine"
                 />
               </div>
 
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                <Button variant="primary" size="md" type="submit" className="flex-1">
-                  <Send className="w-4 h-4 mr-2" />
-                  <span>Send Enquiry</span>
+                <Button
+                  variant="primary"
+                  size="md"
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="flex-1 bg-wine hover:bg-wine-800 text-white flex items-center justify-center gap-2"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Sending...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-4 h-4" />
+                      <span>Send Enquiry</span>
+                    </>
+                  )}
                 </Button>
 
                 <a

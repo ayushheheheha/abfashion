@@ -246,18 +246,22 @@ export function ProductDetailClient({
             {/* Size Pills Grid */}
             <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
               {(["S", "M", "L", "XL", "XXL", "3XL"] as ProductSize[]).map((size) => {
+                const isAvailable = product.availableSizes ? product.availableSizes.includes(size) : true;
                 const isSelected = selectedSize === size;
                 return (
                   <button
                     key={size}
                     type="button"
-                    disabled={isOutOfStock}
-                    onClick={() => handleSizeClick(size)}
+                    disabled={isOutOfStock || !isAvailable}
+                    onClick={() => isAvailable && handleSizeClick(size)}
+                    title={!isAvailable ? `${size} (Out of Stock)` : `Select ${size}`}
                     className={cn(
-                      "py-2.5 text-xs font-semibold uppercase border transition-all duration-150 flex items-center justify-center",
+                      "py-2.5 text-xs font-semibold uppercase border transition-all duration-150 flex items-center justify-center relative",
                       isSelected
                         ? "bg-wine text-white border-wine shadow-sm"
-                        : "bg-white text-charcoal border-beige-border hover:border-charcoal",
+                        : isAvailable
+                        ? "bg-white text-charcoal border-beige-border hover:border-charcoal"
+                        : "bg-ivory text-charcoal-300 border-beige-border cursor-not-allowed line-through opacity-50",
                       isOutOfStock && "opacity-40 cursor-not-allowed bg-ivory"
                     )}
                   >

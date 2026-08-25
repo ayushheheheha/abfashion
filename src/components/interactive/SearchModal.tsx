@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Search, X, ArrowRight } from "lucide-react";
-import { PRODUCTS } from "@/data/products";
+import { Search, X, ArrowRight, Loader2 } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import { Modal } from "@/components/ui/Modal";
+import { Product } from "@/types/product";
+import { searchStorefrontProducts } from "@/lib/actions/storefront-actions";
 
 export interface SearchModalProps {
   isOpen: boolean;
@@ -26,19 +27,38 @@ const POPULAR_SEARCHES = [
 
 export function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const [query, setQuery] = useState("");
+  const [searchResults, setSearchResults] = useState<Product[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
 
-  const searchResults = useMemo(() => {
-    if (!query.trim()) return [];
-    const q = query.toLowerCase().trim();
-    return PRODUCTS.filter(
-      (p) =>
-        p.name.toLowerCase().includes(q) ||
-        p.category.toLowerCase().includes(q) ||
-        p.subcategory.toLowerCase().includes(q) ||
-        p.fabric.toLowerCase().includes(q) ||
-        p.tags.some((t) => t.toLowerCase().includes(q)) ||
-        p.occasion.some((o) => o.toLowerCase().includes(q))
-    ).slice(0, 6);
+  useEffect(() => {
+    if (!query.trim()) {
+      setSearchResults([]);
+      setIsSearching(false);
+      return;
+    }
+
+    let isCancelled = false;
+    setIsSearching(true);
+
+    const timer = setTimeout(async () => {
+      try {
+        const results = await searchStorefrontProducts(query, 6);
+        if (!isCancelled) {
+          setSearchResults(results);
+        }
+      } catch (err) {
+        console.error("Search error:", err);
+      } finally {
+        if (!isCancelled) {
+          setIsSearching(false);
+        }
+      }
+    }, 200);
+
+    return () => {
+      isCancelled = true;
+      clearTimeout(timer);
+    };
   }, [query]);
 
   const handleSelect = () => {
@@ -51,7 +71,11 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
       <div className="flex flex-col gap-6 font-sans">
         {/* Search Input */}
         <div className="relative flex items-center border-b-2 border-wine pb-2">
-          <Search className="w-5 h-5 text-wine shrink-0 mr-3" />
+          {isSearching ? (
+            <Loader2 className="w-5 h-5 text-wine shrink-0 mr-3 animate-spin" />
+          ) : (
+            <Search className="w-5 h-5 text-wine shrink-0 mr-3" />
+          )}
           <input
             type="text"
             value={query}
@@ -110,7 +134,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
               )}
             </div>
 
-            {searchResults.length === 0 ? (
+            {searchResults.length === 0 && !isSearching ? (
               <div className="py-8 text-center text-sm text-charcoal-400">
                 No traditional outfits found matching &ldquo;{query}&rdquo;.
               </div>
@@ -125,7 +149,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
                   >
                     <div className="relative w-14 h-18 shrink-0 bg-beige/40 overflow-hidden">
                       <Image
-                        src={product.images[0] || product.thumbnail}
+                        src={product.images[0] || "/images/placeholder.jpg"}
                         alt={product.name}
                         fill
                         className="object-cover object-top"
